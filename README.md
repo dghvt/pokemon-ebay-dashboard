@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pokémon eBay Dashboard
 
-## Getting Started
+A private website for running a Pokémon card eBay business: track what you buy, what you sell, every cost, and whether you're actually making money.
 
-First, run the development server:
+Only the owner can sign in. Nothing here is public.
+
+## What works today (Phase 1)
+
+| Page | What it does |
+|---|---|
+| Dashboard | Revenue, profit, margin, expenses, inventory cost and value, a 12-month chart, and your best and worst products. Pick this month, last month, quarter, year or all time. |
+| Inventory | Every product you've bought: what it cost (including shipping and tax), its status (researching → purchased → listed → sold), and what it might be worth. |
+| Sales | Every sale, with eBay fees, shipping label, packaging and refunds. If you don't type the eBay fee, it's estimated and labeled "Estimate". |
+| Expenses | Supplies, subscriptions, grading and other costs that aren't tied to one product. |
+| Finance | Reports by day, week, month, quarter or year; profit by product; sealed vs singles; a plain-English glossary. |
+| Profit calculator | "If I buy at X and sell at Y, what do I keep?" with break-even price. |
+| Learn | 8 beginner lessons on Pokémon cards and selling on eBay. |
+
+Coming later: eBay connection (Phase 2), product research (Phase 3), AI assistant (Phase 4). See [ROADMAP.md](ROADMAP.md).
+
+## The number rule
+
+Every number shows where it came from:
+
+- **Your data**: something you typed in (a purchase, a sale).
+- **Estimate**: worked out by a formula, like eBay fees.
+- **Market price**: a value you looked up and entered, with the date you checked.
+
+The site never makes up prices or sales data.
+
+## Running it on a computer
+
+You need Node.js 20 or newer.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # then fill in the values
+npm run dev                  # open http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Checks:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm test          # math tests (profit, fees, dates)
+npm run typecheck
+npm run lint
+npm run build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Settings (`.env.local`)
 
-## Learn More
+| Name | What it is |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase project address |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase's public key (safe in the browser; the database rules protect your data) |
+| `ALLOWED_EMAILS` | The only email(s) allowed to create an account, comma separated |
+| `BUSINESS_TIMEZONE` | Optional. Defaults to `America/New_York`. Decides what "today" means. |
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+More detail: [docs/architecture.md](docs/architecture.md) and [docs/decisions.md](docs/decisions.md).
