@@ -8,10 +8,12 @@ export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
   // If the hosting settings are missing, say which ones instead of crashing.
-  const missing = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "ALLOWED_EMAILS"].filter(
-    (name) => !process.env[name],
-  );
-  if (missing.includes("NEXT_PUBLIC_SUPABASE_URL") || missing.includes("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY")) {
+  // Read each setting by its full name: Next.js only fills in settings
+  // that are written out this way in the proxy.
+  const missing: string[] = [];
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) missing.push("NEXT_PUBLIC_SUPABASE_URL");
+  if (!process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) missing.push("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");
+  if (missing.length > 0) {
     return setupPage(missing);
   }
 
