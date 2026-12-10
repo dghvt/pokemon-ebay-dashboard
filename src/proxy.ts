@@ -7,6 +7,14 @@ import { NextResponse, type NextRequest } from "next/server";
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
+  // If the hosting settings are missing, say which ones instead of crashing.
+  const missing = ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "ALLOWED_EMAILS"].filter(
+    (name) => !process.env[name],
+  );
+  if (missing.includes("NEXT_PUBLIC_SUPABASE_URL") || missing.includes("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY")) {
+    return setupPage(missing);
+  }
+
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
@@ -26,8 +34,13 @@ export async function proxy(request: NextRequest) {
     },
   );
 
-  const { data } = await supabase.auth.getClaims();
-  const signedIn = Boolean(data?.claims?.sub);
+  let signedIn = false;
+  try {
+    const { data } = await supabase.auth.getClaims();
+    signedIn = Boolean(data?.claims?.sub);
+  } catch (error) {
+    console.error("Could not check the login session", error);
+  }
   const isLogin = request.nextUrl.pathname.startsWith("/login");
 
   if (!signedIn && !isLogin) {
@@ -43,6 +56,18 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
   return response;
+}
+
+function setupPage(missing: string[]) {
+  const items = missing.map((name) => `<li><code>${name}</code></li>`).join("");
+  const html = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Setup needed</title></head>
+<body style="font-family:system-ui,sans-serif;max-width:32rem;margin:3rem auto;padding:0 1rem;line-height:1.5">
+<h1>Almost there: settings missing</h1>
+<p>The site is online but can't reach its database yet. In Vercel, open this project, then <b>Settings → Environment Variables</b>, and add:</p>
+<ul>${items}</ul>
+<p>Then go to <b>Deployments</b>, tap <b>⋯</b> on the newest one and choose <b>Redeploy</b>.</p>
+</body></html>`;
+  return new NextResponse(html, { status: 503, headers: { "content-type": "text/html; charset=utf-8" } });
 }
 
 export const config = {
