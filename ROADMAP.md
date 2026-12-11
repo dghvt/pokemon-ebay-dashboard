@@ -15,11 +15,15 @@
 - [ ] Set `ALLOWED_EMAILS` to the owner's email, then turn off new sign-ups in Supabase
 - [ ] Optional: two-step sign-in (2FA)
 
-## Phase 2: eBay connection
-- [ ] Sign in with eBay (official OAuth; your eBay password is never seen or stored)
-- [ ] Import your eBay orders and real fees automatically
-- [ ] See your active listings
-- Needs: an eBay developer account (free)
+## Phase 2: eBay connection (built 2026-12-11, waiting on eBay keys)
+- [x] Connect eBay with eBay's official sign-in (read-only; password never seen or stored)
+- [x] Import orders with eBay's real fees, shipping labels and refunds
+- [x] Match each order to an inventory item (automatic when the item has its eBay link)
+- [x] Active listings with price, quantity and watchers
+- [x] eBay's required account-deletion notice endpoint
+- [ ] Daily automatic sync (today: tap Sync now)
+- [ ] Listing views and clicks (eBay Analytics API)
+- [ ] Payouts from eBay to your bank (Finances API)
 
 ## Phase 3: Product research
 - [ ] Watchlist and compare products

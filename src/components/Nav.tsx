@@ -11,7 +11,7 @@ export const NAV = [
   { href: "/calculator", label: "Profit calculator", icon: "±" },
   { href: "/learn", label: "Learn", icon: "✎" },
   { href: "/research", label: "Research", icon: "⌕", soon: "Phase 3" },
-  { href: "/ebay", label: "eBay connection", icon: "⇄", soon: "Phase 2" },
+  { href: "/ebay", label: "eBay", icon: "⇄" },
   { href: "/assistant", label: "AI assistant", icon: "✦", soon: "Later" },
 ];
 

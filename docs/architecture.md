@@ -27,3 +27,10 @@ Four tables, each row owned by one user (row-level security):
 - Gross profit = net sales − cost of the items sold.
 - Net profit = gross profit − eBay fees − shipping labels − packaging − other expenses.
 - A returned item's cost goes back into inventory; a refund without a return keeps the cost.
+
+## eBay connection (Phase 2)
+- `src/lib/ebay/`: `oauth.ts` (sign-in and tokens), `api.ts` (calls to eBay), `map.ts` (turns eBay data into rows; unit-tested), `sync.ts` (the import), `crypto.ts` (token encryption).
+- Routes: `/api/ebay/connect` → eBay sign-in → `/api/ebay/callback`. `/api/ebay/account-deletion` answers eBay's required notices.
+- Tables: `ebay_connections` (encrypted tokens), `ebay_order_lines` (one row per order line), `ebay_listings`. A matched line creates a normal `sales` row with `ebay_line_item_id`, so all reports keep working.
+- Fees on a multi-item order are split across lines by price, to the cent.
+- The token encryption key and the deletion verification token are derived from `EBAY_CLIENT_SECRET`. Changing that secret means reconnecting eBay.

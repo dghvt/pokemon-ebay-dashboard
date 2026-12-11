@@ -5,6 +5,9 @@ import { NextResponse, type NextRequest } from "next/server";
 // who is not signed in to /login. Each page and action also checks the
 // user again on the server (src/lib/auth.ts); this is only the first gate.
 export async function proxy(request: NextRequest) {
+  // eBay calls this one directly (no login), and it checks eBay's signature itself.
+  if (request.nextUrl.pathname.startsWith("/api/ebay/account-deletion")) return NextResponse.next();
+
   let response = NextResponse.next({ request });
 
   // If the hosting settings are missing, say which ones instead of crashing.
@@ -43,7 +46,8 @@ export async function proxy(request: NextRequest) {
   } catch (error) {
     console.error("Could not check the login session", error);
   }
-  const isLogin = request.nextUrl.pathname.startsWith("/login");
+  const path = request.nextUrl.pathname;
+  const isLogin = path.startsWith("/login");
 
   if (!signedIn && !isLogin) {
     const url = request.nextUrl.clone();
